@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کلاس ۷۰۱ عصر | تمدن</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f3f8;color:#18243a;font-family:Tahoma,Arial}
+header{background:#142b49;color:white;padding:28px 18px;border-radius:0 0 25px 25px}
+header h1{margin:12px 0 5px;font-size:27px}
+header p{color:#c6d9ef;margin:0}
+.tag{background:#284c72;padding:7px 12px;border-radius:20px;font-size:12px}
+main{max-width:650px;margin:auto;padding:17px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;border:1px solid #e4e9f1;border-radius:17px;padding:17px;cursor:pointer;box-shadow:0 3px 12px #142b4910}
+.card b{display:block;margin:8px 0}
+.card span{font-size:27px}
+.panel{background:white;padding:18px;border-radius:18px;margin-top:16px;min-height:180px}
+h2{font-size:19px}
+input,textarea,button{font-family:inherit}
+input,textarea{width:100%;padding:13px;border:1px solid #ccd5e2;border-radius:10px;margin:7px 0;font-size:14px}
+textarea{min-height:85px}
+button{border:0;padding:12px 16px;border-radius:10px;background:#1768c4;color:white;font-size:14px;cursor:pointer;margin:4px}
+.secondary{background:#e8eff8;color:#173b62}
+.item{background:#f3f6fa;padding:13px;border-radius:12px;margin:10px 0}
+small{color:#66758b}
+.hidden{display:none}
+footer{text-align:center;color:#718096;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<span class="tag">SCHOOL TAMADON • 701</span>
+<h1>کلاس ۷۰۱ عصر</h1>
+<p>پایگاه دانش‌آموزان مدرسه تمدن</p>
+</header>
+<main>
+<div class="cards">
+<div class="card" onclick="show('homework')"><span>📚</span><b>تکالیف کلاس</b><small>مشاهده و ثبت تکالیف</small></div>
+<div class="card" onclick="show('exams')"><span>📝</span><b>امتحانات</b><small>برنامه امتحان‌ها</small></div>
+<div class="card" onclick="show('chat')"><span>💬</span><b>چت کلاس</b><small>گفت‌وگوی کلاسی</small></div>
+<div class="card" onclick="show('admin')"><span>🛡️</span><b>مدیریت</b><small>پنل مدیر سایت</small></div>
+</div>
+
+<section id="home" class="panel">
+<h2>👋 خوش آمدید!</h2>
+<p>به سایت اختصاصی کلاس ۷۰۱ عصر مدرسه تمدن خوش آمدید.</p>
+<p>از بخش‌های بالا برای دیدن تکالیف، امتحانات و گفت‌وگو استفاده کنید.</p>
+</section>
+
+<section id="homework" class="panel hidden">
+<h2>📚 تکالیف کلاس</h2>
+<div id="homeworkList"></div>
+<button onclick="taskForm()">➕ ثبت تکلیف</button>
+<div id="taskForm" class="hidden">
+<input id="taskPass" type="password" placeholder="رمز ثبت تکلیف">
+<input id="taskSubject" placeholder="نام درس">
+<textarea id="taskText" placeholder="توضیحات تکلیف"></textarea>
+<input id="taskDate" type="date">
+<button onclick="addTask()">ثبت تکلیف</button>
+</div>
+</section>
+
+<section id="exams" class="panel hidden">
+<h2>📝 امتحانات</h2>
+<div id="examList"></div>
+<p><small>اطلاعیه‌های امتحان را از پنل مدیریت اضافه کنید.</small></p>
+</section>
+
+<section id="chat" class="panel hidden">
+<h2>💬 گفت‌وگوی کلاس</h2>
+<p><small>این بخش در حال حاضر نمایشی و آزمایشی است.</small></p>
+<div id="chatList"></div>
+<input id="chatName" placeholder="نام نمایشی شما">
+<input id="chatMessage" placeholder="پیام خود را بنویسید">
+<button onclick="sendMessage()">ارسال پیام</button>
+</section>
+
+<section id="admin" class="panel hidden">
+<h2>🛡️ پنل مدیریت</h2>
+<input id="adminPass" type="password" placeholder="رمز مدیریت">
+<button onclick="loginAdmin()">ورود مدیر</button>
+<div id="adminTools" class="hidden">
+<h3>افزودن امتحان</h3>
+<input id="examSubject" placeholder="نام درس">
+<input id="examDate" type="date">
+<textarea id="examInfo" placeholder="توضیحات"></textarea>
+<button onclick="addExam()">ثبت امتحان</button>
+<button class="secondary" onclick="clearData()">پاک کردن اطلاعات آزمایشی</button>
+</div>
+</section>
+</main>
+<footer>کلاس ۷۰۱ عصر • مدرسه تمدن</footer>
+
+<script>
+const TASK_PASSWORD = "CHANGE_TASK_PASSWORD";
+const ADMIN_PASSWORD = "CHANGE_ADMIN_PASSWORD";
+
+function get(key){return JSON.parse(localStorage.getItem(key)||"[]")}
+function put(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="homework")renderTasks();
+if(id==="exams")renderExams();
+if(id==="chat")renderChat();
+}
+function taskForm(){
+document.getElementById("taskForm").classList.toggle("hidden");
+}
+function addTask(){
+if(document.getElementById("taskPass").value!==TASK_PASSWORD){
+alert("رمز ثبت تکلیف اشتباه است");return;
+}
+let subject=document.getElementById("taskSubject").value.trim();
+let text=document.getElementById("taskText").value.trim();
+let date=document.getElementById("taskDate").value;
+if(!subject||!text){alert("درس و توضیحات را وارد کنید");return}
+let a=get("tasks");
+a.unshift({subject,text,date});
+put("tasks",a);
+document.getElementById("taskPass").value="";
+document.getElementById("taskSubject").value="";
+document.getElementById("taskText").value="";
+renderTasks();
+alert("تکلیف ثبت شد");
+}
+function renderTasks(){
+let a=get("tasks");
+document.getElementById("homeworkList").innerHTML=a.length?a.map(x=>`<div class="item"><b>${safe(x.subject)}</b><p>${safe(x.text)}</p><small>${safe(x.date||"بدون تاریخ")}</small></div>`).join(""):"<p>هنوز تکلیفی ثبت نشده است.</p>";
+}
+function loginAdmin(){
+if(document.getElementById("adminPass").value===ADMIN_PASSWORD){
+document.getElementById("adminTools").classList.remove("hidden");
+}else alert("رمز مدیریت اشتباه است");
+}
+function addExam(){
+let subject=document.getElementById("examSubject").value.trim();
+let date=document.getElementById("examDate").value;
+let info=document.getElementById("examInfo").value.trim();
+if(!subject||!date){alert("نام درس و تاریخ را وارد کنید");return}
+let a=get("exams");
+a.unshift({subject,date,info});
+put("exams",a);
+renderExams();
+alert("امتحان ثبت شد");
+}
+function renderExams(){
+let a=get("exams");
+document.getElementById("examList").innerHTML=a.length?a.map(x=>`<div class="item"><b>${safe(x.subject)}</b><p>${safe(x.info||"")}</p><small>تاریخ: ${safe(x.date)}</small></div>`).join(""):"<p>امتحانی ثبت نشده است.</p>";
+}
+function sendMessage(){
+let name=document.getElementById("chatName").value.trim();
+let msg=document.getElementById("chatMessage").value.trim();
+if(!name||!msg){alert("نام و پیام را وارد کنید");return}
+let a=get("messages");
+a.push({name,msg});
+put("messages",a);
+document.getElementById("chatMessage").value="";
+renderChat();
+}
+function renderChat(){
+let a=get("messages");
+document.getElementById("chatList").innerHTML=a.map(x=>`<div class="item"><b>${safe(x.name)}</b><p>${safe(x.msg)}</p></div>`).join("")||"<p>هنوز پیامی نیست.</p>";
+}
+function clearData(){
+if(confirm("همه اطلاعات آزمایشی پاک شود؟")){
+["tasks","exams","messages"].forEach(k=>localStorage.removeItem(k));
+renderTasks();renderExams();renderChat();
+}
+}
+function safe(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+renderTasks();
+</script>
+</body>
+</html>
